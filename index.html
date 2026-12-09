@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>VerseCheck — check any translation against the Hebrew, word by word</title>
+<meta name="description" content="VerseCheck puts the Hebrew evidence for a verse on the table: every word, every verb form, so any reader can test any translation against the Hebrew itself.">
+<link rel="manifest" href="manifest.webmanifest">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="theme-color" content="#1f3a5f">
+<link rel="icon" href="icon-192.png" type="image/png">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<a class="skip" href="#picker">Skip to the verse picker</a>
+<header>
+  <h1>VerseCheck</h1>
+  <p class="tagline">Check any translation against the Hebrew, word by word.</p>
+  <p class="coverage">Version 1 covers three books, complete: <strong>Genesis</strong>, <strong>Deuteronomy</strong> and <strong>Isaiah</strong>. Verses are numbered as in the Hebrew Bible; where English numbering differs, the verse shows both numbers on its face.</p>
+</header>
+
+<p id="save-warning" class="save-warning" role="alert" hidden>Your latest changes could not be saved on this device (storage is full or blocked). Export the worksheet now to keep your work.</p>
+<main>
+  <section id="picker" aria-label="Pick a verse">
+    <h2>1 · Pick a verse</h2>
+    <div class="picker-row">
+      <label>Book
+        <select id="sel-book"></select>
+      </label>
+      <label>Chapter
+        <select id="sel-chapter"></select>
+      </label>
+      <label>Verse
+        <select id="sel-verse"></select>
+      </label>
+    </div>
+    <p class="hint">Chapter and verse follow the Hebrew Bible (Westminster Leningrad Codex).</p>
+    <label class="swipe-toggle"><input type="checkbox" id="swipe-toggle" checked> Swipe left or right to change verse (touch screens)</label>
+    <label class="swipe-toggle">Swipe sensitivity <select id="swipe-level"><option value="low">Low (long swipe)</option><option value="medium" selected>Medium</option><option value="high">High (short swipe)</option></select></label>
+  </section>
+
+  <section id="verse-view" aria-label="The verse">
+    <h2>2 · The Hebrew laid bare</h2>
+    <h3 id="ref-title"></h3>
+    <div class="verse-nav"><button type="button" class="prev-verse">&larr; Previous verse</button><button type="button" class="next-verse">Next verse &rarr;</button></div>
+    <p id="numbering-note" class="numbering-note" hidden></p>
+    <p id="hebrew-text" class="hebrew" dir="rtl" lang="he"></p>
+    <div class="table-wrap">
+      <table id="word-table">
+        <caption class="visually-hidden">Words of the verse in Hebrew order, with form and tense label for each verb</caption>
+        <thead>
+          <tr><th scope="col">#</th><th scope="col">Hebrew word</th><th scope="col">Lemma</th><th scope="col">Strong&rsquo;s</th><th scope="col">Part of speech / form</th></tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+    </div>
+    <p class="hint">Words stand in Hebrew order — in Hebrew the doer often follows the verb, and translations quietly reverse it. Verb forms are the heart of this app: a wayyiqtol form is labelled <em>narrative past</em>, never future.</p>
+    <div class="verse-nav"><button type="button" class="prev-verse">&larr; Previous verse</button><button type="button" class="next-verse">Next verse &rarr;</button></div>
+  </section>
+
+  <section id="translations" aria-label="Translations side by side">
+    <h2>3 · Translations side by side</h2>
+    <div class="side-by-side">
+      <div class="pane">
+        <h3 id="web-title">Reference — World English Bible</h3>
+        <p id="web-text" class="translation-text"></p>
+        <p class="hint">The World English Bible is public domain. Its verse numbers are the English numbering.</p>
+      </div>
+      <div class="pane">
+        <h3>Your translation</h3>
+        <textarea id="own-text" rows="7" aria-label="Your translation of this verse" placeholder="Paste the translation you want to check here&hellip;"></textarea>
+        <div id="own-highlight" class="translation-text highlight-view" role="region" aria-label="Your text with candidate words highlighted"></div>
+        <p class="hint">Highlighted above: every &ldquo;will&rdquo; and &ldquo;shall&rdquo; in your text. Paler, dashed marks may be the noun &ldquo;will&rdquo; (as in &ldquo;free will&rdquo;). These are <strong>candidates</strong> for checking against the Hebrew forms — a highlight is a question, not a verdict.</p>
+      </div>
+    </div>
+  </section>
+
+  <section id="verb-check" aria-label="The verb check">
+    <h2>4 · The verb check</h2>
+    <p class="hint">For each verb, the Hebrew form is given from the data. Mark how the translation you are checking renders its <strong>tense</strong> and, separately, its <strong>voice</strong>. VerseCheck raises a <strong>candidate mismatch</strong> badge only on a plain conflict: a future marking against a completed or narrative-past form; a completed/past marking against an imperfect form; or a passive marking against an active-voice form. Each badge says why the translation may still be right. Participles that do a noun&rsquo;s work can be marked &ldquo;Noun or adjective use&rdquo;. Everything else is left to your judgement. A badge is a candidate for human judgement, never a verdict.</p>
+    <div id="verb-rows"></div>
+  </section>
+
+  <section id="worksheet" aria-label="Check worksheet">
+    <h2>5 · Check worksheet</h2>
+    <p class="hint">List the points in dispute for this verse and mark each one as you test it. The worksheet is saved on this device only, and you can export it as a file, so a check leaves an audit trail a reader can follow.</p>
+    <div id="points"></div>
+    <div class="worksheet-actions">
+      <button id="add-point" type="button">Add a point</button>
+      <button id="load-demo" type="button" hidden>Load the eleven example points for Isaiah 9:5</button>
+      <button id="export-worksheet" type="button">Export worksheet (.md)</button>
+    </div>
+  </section>
+
+  <section id="about" aria-label="About, sources and limits">
+    <h2>About · sources · limits</h2>
+    <p><strong>What VerseCheck does.</strong> It puts the Hebrew evidence for a verse on the table — the text, every word&rsquo;s form, and a public-domain reference translation — so that any reader can test any translation against the Hebrew itself.</p>
+    <p><strong>What it refuses to do.</strong> It gives no verdicts on theology, doctrine, or which translation is &ldquo;right&rdquo;. It never rewrites or corrects your text. It has no accounts, no analytics, no tracking, and sends nothing to any third party and uses no external services: once the three books have been saved to your device it works wholly offline, and everything you type stays on your device. (Your browser still fetches the app&rsquo;s own files from its home address when you first open or update it.)</p>
+    <p><strong>Sources.</strong> Hebrew text and word-by-word morphology: the Westminster Leningrad Codex as carried by the Open Scriptures Hebrew Bible (openscriptures/morphhb, Creative Commons Attribution 4.0, <a href="https://creativecommons.org/licenses/by/4.0/">licence</a>). The data has been converted and reformatted for this app. The morphology labels are decoded from the project&rsquo;s codes; the tense labels (completed, narrative past, future, ongoing) are this app&rsquo;s own plain-language reading of those codes, not part of the dataset. The morphology codes are decoded with the code tables of that project&rsquo;s own parser. Reference translation: the World English Bible (public domain), via ebible.org. English verse numbers follow the dataset&rsquo;s own KJV cross-reference notes.</p>
+    <p><strong>Named limits of version 1.</strong> Three books only (Genesis, Deuteronomy, Isaiah). No transliteration and no English gloss for individual words: the dataset does not carry them, and this app does not invent data. A form it cannot source, it does not show.</p>
+    <p class="credit" id="app-version"></p>
+    <p class="credit">VerseCheck was built at Robert Tilford&rsquo;s desk. Built by Awen, created with help from Meta AI.</p>
+  </section>
+</main>
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+<script src="app.js"></script>
+</body>
+</html>
